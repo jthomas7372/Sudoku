@@ -1,4 +1,4 @@
-const CACHE='logic-lab-0.9.3';const ASSETS=['./','./index.html','./style.css?v=0.9.3','./engine.js','./app.js?v=0.9.3','./manifest.webmanifest','./icon.svg'];
+const CACHE='logic-lab-0.9.4';const ASSETS=['./','./index.html','./style.css?v=0.9.4','./engine.js','./app.js?v=0.9.4','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('logic-lab-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const url=new URL(e.request.url);if(e.request.method!=='GET'||url.origin!==self.location.origin)return;
