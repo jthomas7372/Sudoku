@@ -1,5 +1,5 @@
 (function(){
-const $=id=>document.getElementById(id),{bit,digits,peers,loc,legal,solve,generate,findHint}=Sudoku,KEY='logic-lab-v1',initial='530070000600195000098000060800060003400803001700020006060000280000419005000080079'.split('').map(Number),zero=()=>Array(81).fill(0);
+const $=id=>document.getElementById(id),{bit,digits,peers,loc,legal,solve,generate,findHint}=Sudoku,KEY='logic-lab-v1',APP_VERSION='0.6',initial='530070000600195000098000060800060003400803001700020006060000280000419005000080079'.split('').map(Number),zero=()=>Array(81).fill(0);
 let prefs={theme:'light',notation:'manual',layout:'fixed',size:11,digitSize:72,accent:'#315e87',peers:true,same:true,candidate:true,keypadHighlight:false,candidateStyle:'cell',matchColor:'#24c875',conflicts:false,prune:true,counts:true,limit:3};
 let givens=initial.slice(),grid=givens.slice(),solution=solve(givens).solution,notes=zero(),excluded=zero(),proved=zero(),history=[],future=[],selected=-1,focus=0,pencil=false,hint=null,storageOK=true;
 try{let s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.givens?.length===81&&solve(s.givens).count===1&&s.grid?.length===81&&s.notes?.length===81&&s.excluded?.length===81&&s.proved?.length===81){givens=s.givens;solution=solve(givens).solution;grid=s.grid;notes=s.notes;excluded=s.excluded;proved=s.proved;prefs={...prefs,...s.prefs};history=s.history||[];future=s.future||[];selected=s.selected??-1;focus=s.focus||0;pencil=!!s.pencil;$('difficulty').value=s.difficulty||'34'}}catch(e){storageOK=false}
@@ -35,9 +35,36 @@ $('restart').onclick=()=>{if(confirm('Restart this puzzle and clear all entries 
 $('hint').onclick=()=>{hint=null;if(grid.some((d,i)=>d&&d!==solution[i])){message('An entry is incorrect. Correct it before asking for a logical deduction.');render();return}if(grid.every(Boolean)){complete();render();return}hint=findHint(grid,proved,Number(prefs.limit));message(hint?hint.name+' — '+hint.text:'No deduction found with the enabled techniques. This does not establish that a forcing chain is necessary.');render()};
 $('apply').onclick=()=>{if(!hint)return;let h=hint;if(!h.placement)save();else future=[];if(h.placement){let {i,d}=h.placement;grid[i]=d;notes[i]=0;excluded[i]=0;if(prefs.prune)for(let j of peers[i])notes[j]&=~bit(d);selected=i;focus=d}else{for(let {i,mask} of h.elim){proved[i]|=mask;notes[i]&=~mask}if(prefs.notation==='hidden'){prefs.notation='auto';syncPrefs()}}hint=null;message(h.name+' applied.');render();complete()};
 $('feedback').onclick=()=>$('feedbackDialog').showModal();
-function report(){return 'Sudoku Logic Lab v0.5 feedback\n'+$('feedbackText').value.trim()+($('includeState').checked?'\n\nOriginal: '+givens.join('')+'\nCurrent: '+grid.join('')+'\nPreferences: '+JSON.stringify(prefs)+'\nManual notes: '+JSON.stringify(notes.map(digits))+'\nExcluded: '+JSON.stringify(excluded.map(digits))+'\nProved: '+JSON.stringify(proved.map(digits)):'')}
+function report(){return 'Sudoku Logic Lab v'+APP_VERSION+' feedback\n'+$('feedbackText').value.trim()+($('includeState').checked?'\n\nOriginal: '+givens.join('')+'\nCurrent: '+grid.join('')+'\nPreferences: '+JSON.stringify(prefs)+'\nManual notes: '+JSON.stringify(notes.map(digits))+'\nExcluded: '+JSON.stringify(excluded.map(digits))+'\nProved: '+JSON.stringify(proved.map(digits)):'')}
 $('copyFeedback').onclick=async()=>{try{await navigator.clipboard.writeText(report());$('feedbackStatus').textContent='Copied. Paste into your ChatGPT conversation.'}catch(e){$('feedbackText').value=report();$('feedbackText').select();$('feedbackStatus').textContent='Select and copy the report manually.'}};
 $('shareFeedback').onclick=async()=>{if(!navigator.share){$('copyFeedback').click();return}try{await navigator.share({title:'Sudoku feedback',text:report()});$('feedbackStatus').textContent='Report shared.'}catch(e){if(e.name!=='AbortError')$('feedbackStatus').textContent='Sharing unavailable. Use Copy report.'}};
 document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(/^[1-9]$/.test(e.key)){e.preventDefault();place(Number(e.key))}else if(['Backspace','Delete'].includes(e.key)){e.preventDefault();erase()}else if(e.key.toLowerCase()==='n')$('notes').click();else if(e.key.startsWith('Arrow')){e.preventDefault();let i=Math.max(0,selected),r=Math.floor(i/9),c=i%9;if(e.key==='ArrowUp')r=Math.max(0,r-1);if(e.key==='ArrowDown')r=Math.min(8,r+1);if(e.key==='ArrowLeft')c=Math.max(0,c-1);if(e.key==='ArrowRight')c=Math.min(8,c+1);choose(r*9+c);cells[r*9+c].focus()}});
-$('difficulty').onchange=persist;render();complete();if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+let availableVersion=null,checkingUpdate=false;
+const updateButton=$('updateButton'),updateStatus=$('updateStatus');
+function updateText(t){updateStatus.textContent=t}
+function versionCompare(a,b){let x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<Math.max(x.length,y.length);i++){let d=(x[i]||0)-(y[i]||0);if(d)return Math.sign(d)}return 0}
+function updateButtonState(){updateButton.disabled=checkingUpdate;updateButton.textContent=checkingUpdate?'Checking…':availableVersion?'Install version '+availableVersion:'Check for updates'}
+async function checkForUpdate(){
+ if(checkingUpdate)return;checkingUpdate=true;availableVersion=null;updateButtonState();updateText('Checking the published app for a newer version…');
+ let timer;const controller=new AbortController();
+ try{timer=setTimeout(()=>controller.abort(),12000);const url=new URL('./index.html',location.href);url.searchParams.set('update-check',Date.now()+'-'+Math.random().toString(36).slice(2));const response=await fetch(url.href,{cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('Server returned '+response.status);const html=await response.text();const remote=html.match(/LOGIC LAB\s*\/\s*(\d+(?:\.\d+)+)/i)?.[1];if(!remote)throw Error('Version unavailable');if(versionCompare(remote,APP_VERSION)>0){availableVersion=remote;updateText('Version '+remote+' is available. Tap Install to reload safely.')}else if(versionCompare(remote,APP_VERSION)<0){updateText('The server reports version '+remote+'; you are on '+APP_VERSION+'. Check again later.')}else updateText('You are up to date — version '+APP_VERSION+'.');
+ }catch(e){updateText('Could not check for updates. Check your internet connection and try again.')}finally{clearTimeout(timer);checkingUpdate=false;updateButtonState()}
+}
+function installUpdate(){
+ if(!availableVersion||checkingUpdate)return;persist();if(!storageOK){updateText('Your progress could not be saved. Update cancelled to protect your puzzle.');return}
+ const target=availableVersion;checkingUpdate=true;updateButton.disabled=true;updateButton.textContent='Installing…';updateText('Progress saved. Reloading version '+target+'…');
+ const url=new URL('./',location.href);url.searchParams.set('update',Date.now().toString());url.searchParams.set('target',target);
+ location.replace(url.href);
+}
+updateButton.onclick=()=>availableVersion?installUpdate():checkForUpdate();
+$('difficulty').onchange=persist;render();complete();
+const launchURL=new URL(location.href),target=launchURL.searchParams.get('target');
+if(launchURL.searchParams.has('update')&&target&&/^\d+(?:\.\d+)+$/.test(target)){
+ const success=versionCompare(APP_VERSION,target)>=0;
+ const status=success?'Updated to version '+APP_VERSION+'. Your puzzle and settings were retained.':'Still running version '+APP_VERSION+'. The update did not load; try Check for updates again.';
+ updateText(status);message(status);launchURL.searchParams.delete('update');launchURL.searchParams.delete('target');try{window.history.replaceState(null,'',launchURL.href)}catch(e){}
+}
+if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{})}).catch(()=>{});
+
 })();
