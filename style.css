@@ -33,3 +33,15 @@ dialog{max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,en
 .attempt-list{font-size:12px;color:var(--muted);margin:6px 0 10px;display:grid;gap:4px}.attempt-row{line-height:1.4}
 @media(max-height:700px){#app{gap:4px}#gameControls{gap:4px}#app h1{font-size:24px}#app header button,#app nav button,#app nav select,#app footer button{min-height:36px;font-size:12px}#pad button{min-height:43px;font-size:21px}#gameControls .actions button{min-height:39px;font-size:18px}#gameControls .library-bar button{min-height:26px}#feedbackRow{height:40px}}
 @media(orientation:landscape) and (max-height:700px){#app{max-width:1000px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:12px}#app header{grid-column:2;grid-row:1}#app nav{grid-column:2;grid-row:2}#boardFrame{grid-column:1;grid-row:1 / 4}#gameControls{grid-column:2;grid-row:3;align-content:center;gap:3px}#app h1{font-size:20px}#app header small{font-size:8px}#app header button,#app nav button,#app nav select,#app footer button{min-height:30px;font-size:11px;padding:3px 4px}#gameControls .progress,#gameControls .library-bar{font-size:10px}#gameControls .library-bar button{min-height:23px;font-size:10px;padding:2px 8px}#pad button{min-height:35px;font-size:19px;padding:2px 0}#gameControls .actions button{min-height:33px;font-size:16px;padding:2px 0}#gameControls .actions small{font-size:10px}#feedbackRow{height:34px}#message{font-size:11px;padding:2px 5px}#apply{font-size:11px;flex-basis:80px}}
+
+/* v0.8.2: keep the document stationary and interactive content clear of iOS's top-edge treatment. */
+html{overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+@supports (overflow:clip){html,body,#app{overflow:clip}}
+#app header{position:relative;background:var(--bg);filter:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+@media (display-mode:standalone) and (orientation:portrait){
+ #app{padding-top:calc(max(6px,env(safe-area-inset-top)) + 30px)}
+}
+@media (display-mode:standalone) and (orientation:portrait) and (max-height:700px){
+ #app{padding-top:calc(max(6px,env(safe-area-inset-top)) + 20px)}
+}
