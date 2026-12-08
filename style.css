@@ -8,3 +8,5 @@
 
 /* v0.7: completed digits leave a quiet, tappable slot in the fixed keypad. */
 #pad button.completed-digit{background:transparent;border-color:var(--line);box-shadow:none;opacity:1}#pad button.completed-digit span,#pad button.completed-digit small{visibility:hidden}#pad button.completed-digit:active{background:var(--soft)}
+
+.library-bar{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0 0 8px;font-size:12px;color:var(--muted)}.library-bar button{min-height:30px;padding:5px 12px;font-size:12px}.library-item{border-top:1px solid var(--line);padding:12px 0}.library-item p{font-size:12px;color:var(--muted);margin:5px 0 10px}.library-item .dialogactions{margin:0}.library-item button{min-height:36px;padding:6px;font-size:12px}
