@@ -1,5 +1,5 @@
 (function(){
-const $=id=>document.getElementById(id),{bit,digits,peers,loc,legal,solve,generate,findHint}=Sudoku,KEY='logic-lab-v1',APP_VERSION='0.8',initial='530070000600195000098000060800060003400803001700020006060000280000419005000080079'.split('').map(Number),zero=()=>Array(81).fill(0);
+const $=id=>document.getElementById(id),{bit,digits,peers,loc,legal,solve,generate,findHint}=Sudoku,KEY='logic-lab-v1',APP_VERSION='0.8.1',initial='530070000600195000098000060800060003400803001700020006060000280000419005000080079'.split('').map(Number),zero=()=>Array(81).fill(0);
 let prefs={theme:'light',notation:'manual',layout:'fixed',size:11,digitSize:72,accent:'#315e87',peers:true,same:true,candidate:true,keypadHighlight:false,hideCompletedDigits:true,candidateStyle:'cell',matchColor:'#24c875',conflicts:false,prune:true,counts:true,limit:3};
 let givens=initial.slice(),grid=givens.slice(),solution=solve(givens).solution,notes=zero(),excluded=zero(),proved=zero(),history=[],future=[],selected=-1,focus=0,pencil=false,hint=null,storageOK=true,library={},activeAttempt=0,hadSave=false;
 try{let s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.givens?.length===81&&solve(s.givens).count===1&&s.grid?.length===81&&s.notes?.length===81&&s.excluded?.length===81&&s.proved?.length===81){hadSave=true;library=s.library&&typeof s.library==='object'?s.library:{};activeAttempt=Number(s.activeAttempt)||0;givens=s.givens;solution=solve(givens).solution;grid=s.grid;notes=s.notes;excluded=s.excluded;proved=s.proved;prefs={...prefs,...s.prefs};history=s.history||[];future=s.future||[];selected=s.selected??-1;focus=s.focus||0;pencil=!!s.pencil;$('difficulty').value=s.difficulty||'34'}}catch(e){storageOK=false}
@@ -14,8 +14,12 @@ function createAttempt(g,label,legacy=false){
  const number=r.attempts.length+1;r.attempts.push({number,kind:legacy?'Legacy':number===1?'First attempt':'Practice',startedAt:legacy?null:new Date().toISOString(),status:'in progress'});activeAttempt=number;return r;
 }
 if(!currentAttempt())createAttempt(givens,hadSave?'Existing puzzle':'Starter',hadSave);
-function syncAttempt(){let t=currentAttempt();if(!t)return;if(isComplete()){if(t.status!=='completed'){t.status='completed';t.completedAt=new Date().toISOString();delete t.state}}else if(t.status!=='completed'){t.status='in progress';t.filled=grid.filter(Boolean).length}}
-function persist(){try{syncAttempt();localStorage.setItem(KEY,JSON.stringify({givens,...snapshot(),prefs,history,future,selected,focus,pencil,difficulty:$('difficulty').value,library,activeAttempt}));storageOK=true}catch(e){storageOK=false}}
+for(const r of Object.values(library))for(const t of r.attempts)if(t.status==='completed')t.filled=81;
+function lastPlayed(r){return Math.max(0,Number(r.lastPlayed)||0,...r.attempts.flatMap(t=>[Date.parse(t.startedAt)||0,Date.parse(t.completedAt)||0]))}
+function touchCurrent(){const r=currentRecord();if(r)r.lastPlayed=Math.max(Date.now(),lastPlayed(r)+1,...Object.values(library).map(x=>lastPlayed(x)+1))}
+function sortedLibrary(){return Object.values(library).sort((a,b)=>lastPlayed(b)-lastPlayed(a))}
+function syncAttempt(){let t=currentAttempt();if(!t)return;if(isComplete()){t.filled=81;if(t.status!=='completed'){t.status='completed';t.completedAt=new Date().toISOString();delete t.state}}else if(t.status!=='completed'){t.status='in progress';t.filled=grid.filter(Boolean).length}}
+function persist(){try{syncAttempt();touchCurrent();localStorage.setItem(KEY,JSON.stringify({givens,...snapshot(),prefs,history,future,selected,focus,pencil,difficulty:$('difficulty').value,library,activeAttempt}));storageOK=true}catch(e){storageOK=false}}
 function archiveCurrent(abandon=false){
  const t=currentAttempt();if(!t)return;syncAttempt();if(t.status!=='completed'){t.status=abandon?'abandoned':'suspended';if(abandon)delete t.state;else t.state={...snapshot(),history,future,selected,focus,pencil};} 
 }
@@ -38,7 +42,8 @@ function locked(i){return !!grid[i]&&grid[i]===solution[i]}
 function normalize(s){let next=JSON.parse(JSON.stringify(s));for(let i=0;i<81;i++)if(locked(i)){next.grid[i]=grid[i];next.notes[i]=0;next.excluded[i]=0;if(prefs.prune)for(let j of peers[i])next.notes[j]&=~bit(grid[i])}return next}
 function restore(s){({grid,notes,excluded,proved}=normalize(s));hint=null;render()}
 function different(s){return JSON.stringify(snapshot())!==JSON.stringify(normalize(s))}
-function message(t){$('message').textContent=t}
+function message(t){$('message').textContent=t;$('messageDetail').textContent=t}
+$('message').onclick=()=>{$('messageDetail').textContent=$('message').textContent;$('messageDialog').showModal()};
 function mask(i){return prefs.notation==='auto'?legal(grid,i)&~excluded[i]&~proved[i]:prefs.notation==='manual'?notes[i]:0}
 function complete(){if(isComplete()){message('Puzzle complete. '+currentAttempt().kind+' recorded in your library.');persist()}}
 function choose(i){selected=i;if(grid[i])focus=grid[i];if(!givens[i]&&grid[i])message(locked(i)?'Correct — locked in.':'Incorrect — replace or erase this number.');render()}
@@ -64,13 +69,13 @@ $('restart').onclick=()=>{if(confirm('Restart as practice? An unfinished attempt
 $('hint').onclick=()=>{hint=null;if(grid.some((d,i)=>d&&d!==solution[i])){message('An entry is incorrect. Correct it before asking for a logical deduction.');render();return}if(grid.every(Boolean)){complete();render();return}hint=findHint(grid,proved,Number(prefs.limit));message(hint?hint.name+' — '+hint.text:'No deduction found with the enabled techniques. This does not establish that a forcing chain is necessary.');render()};
 $('apply').onclick=()=>{if(!hint)return;let h=hint;if(!h.placement)save();else future=[];if(h.placement){let {i,d}=h.placement;grid[i]=d;notes[i]=0;excluded[i]=0;if(prefs.prune)for(let j of peers[i])notes[j]&=~bit(d);selected=i;focus=d}else{for(let {i,mask} of h.elim){proved[i]|=mask;notes[i]&=~mask}if(prefs.notation==='hidden'){prefs.notation='auto';syncPrefs()}}hint=null;message(h.name+' applied.');render();complete()};
 
-function libraryText(){return JSON.stringify({version:APP_VERSION,puzzles:Object.values(library).map(r=>({code:r.code,label:r.label,clues:r.clues,attempts:r.attempts.map(({state,...t})=>t)}))},null,2)}
+function libraryText(){return JSON.stringify({version:APP_VERSION,puzzles:sortedLibrary().map(r=>({code:r.code,label:r.label,clues:r.clues,lastPlayed:new Date(lastPlayed(r)).toISOString(),attempts:r.attempts.map(({state,...t})=>t)}))},null,2)}
 async function copyLibraryText(value){$('libraryText').value=value;$('libraryText').hidden=false;try{await navigator.clipboard.writeText(value);$('libraryStatus').textContent='Copied.'}catch(e){$('libraryText').select();$('libraryStatus').textContent='Select and copy the text manually.'}}
 function buildLibrary(){
  const list=$('libraryList');list.replaceChildren();$('libraryText').hidden=true;$('libraryStatus').textContent='';
- for(const r of Object.values(library).reverse()){
+ for(const r of sortedLibrary()){
   const item=document.createElement('article');item.className='library-item';const title=document.createElement('strong');title.textContent=r.label+' · '+r.clues+' clues';
-  const info=document.createElement('p');info.textContent=r.attempts.map(t=>'#'+t.number+' '+t.kind+' — '+t.status+(t.status==='completed'&&t.completedAt?' ('+t.completedAt.slice(0,10)+')':'')).join(' · ');
+  const info=document.createElement('div');info.className='attempt-list';for(const t of r.attempts){const line=document.createElement('div');line.className='attempt-row';line.textContent='#'+t.number+' '+t.kind+' — '+t.status+(t.status==='completed'&&t.completedAt?' ('+t.completedAt.slice(0,10)+')':'');info.append(line)}
   const buttons=document.createElement('div');buttons.className='dialogactions';
   const copy=document.createElement('button');copy.type='button';copy.textContent='Copy puzzle code';copy.onclick=()=>copyLibraryText(r.code);
   const open=document.createElement('button');open.type='button';const suspended=r.attempts.some(t=>t.status==='suspended'||t.status==='in progress');open.textContent=suspended?'Resume':'Replay';open.onclick=()=>{let g=r.code.split('').map(Number),s=solve(g);if(s.count!==1)return;if(!suspended&&!confirm('Start a practice attempt? Your earlier record stays unchanged.'))return;if(load(g,s.solution,r.label,suspended?'open':'replay'))$('libraryDialog').close();else $('libraryStatus').textContent='Could not save your current puzzle.'};
