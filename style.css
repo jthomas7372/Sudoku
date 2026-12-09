@@ -204,3 +204,40 @@ body[data-theme=dark]{--solved-ink:#dce7e0;--quiet-note:#95a2ad;--quiet-note-tin
 .cell.selected .marks span:not(.lit):not(.elim),.cell.hinted .marks span:not(.lit):not(.elim){color:var(--quiet-note-selected)}
 
 /* v0.9.8.2: quieter ordinary notes and approximately half-strength peer washes. Selected, matching and hinted cells keep their existing treatment. */
+
+/* v0.9.9 — home navigation; the fixed gameplay view is unchanged. */
+#home{height:100vh;height:100dvh;max-width:520px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(max(12px,env(safe-area-inset-top)) + 12px) max(18px,env(safe-area-inset-right)) calc(max(18px,env(safe-area-inset-bottom)) + 12px) max(18px,env(safe-area-inset-left))}
+#home .home-header{margin:0 0 28px;gap:8px}
+.home-brand{min-width:0}
+#home h1{font-size:clamp(20px,6vw,28px);letter-spacing:-.85px;line-height:1.12;font-weight:750}
+#home h1 span{color:var(--ink);font-weight:500}
+#home header small{font-size:10px;letter-spacing:1px}
+#homeSettings{width:44px;height:44px;min-height:44px;flex-shrink:0;display:grid;place-items:center;background:transparent;border-color:transparent;padding:9px}
+#home svg{width:24px;height:24px;flex-shrink:0}
+.home-intro{margin-bottom:18px}
+.home-intro h2{font-size:25px;letter-spacing:-.5px}
+.home-intro p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.home-card{padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.home-eyebrow{font-size:10px;letter-spacing:1.2px;font-weight:650;color:var(--muted);margin:0 0 13px}
+.home-puzzle{display:grid;grid-template-columns:minmax(0,112px) minmax(0,1fr);gap:16px;align-items:center}
+#homePreview{aspect-ratio:1;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));border:1.5px solid var(--heavy);background:var(--surface);container-type:inline-size}
+.preview-cell{display:grid;place-items:center;border-right:1px solid var(--line);border-bottom:1px solid var(--line);font-size:7.5cqw;font-variant-numeric:tabular-nums;line-height:1;min-width:0;min-height:0}
+.preview-cell:nth-child(9n){border-right:0}.preview-cell:nth-child(n+73){border-bottom:0}.preview-cell.preview-right{border-right-color:var(--heavy)}.preview-cell.preview-bottom{border-bottom-color:var(--heavy)}
+.preview-given{font-weight:700}.preview-entry{color:var(--solved-ink)}.preview-error{color:var(--incorrect)}
+.home-puzzle-info{min-width:0}
+.home-puzzle-info h2{font-size:21px;letter-spacing:-.4px;overflow-wrap:anywhere}
+.home-puzzle-info p{font-size:12px;color:var(--muted);margin:4px 0}
+#homeTime{display:block;font-size:24px;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:10px;font-weight:650}
+#homeProgressTrack{height:4px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:16px}
+#homeProgressFill{height:100%;background:var(--correct)}
+#homeProgress{margin:7px 0 14px;color:var(--muted);font-size:12px}
+.home-primary{width:100%;min-height:48px;background:var(--solved-ink);color:var(--surface);border:0;font-weight:650;border-radius:10px}
+body[data-theme=dark] .home-primary{color:#171a1e}
+.home-new{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:15px;margin-top:14px;min-height:56px;font-weight:650;border-radius:12px}
+.home-new span{flex:1}.home-new svg:last-child{width:18px;height:18px;color:var(--muted)}
+.home-links{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.home-links button{display:grid;place-items:center;gap:9px;padding:16px 6px;min-height:84px;border-radius:12px;font-weight:500;font-size:14px}
+#homeStatus{font-size:13px;color:var(--muted);line-height:1.4}
+#home button:focus-visible{outline:2px solid var(--mode-bg);outline-offset:2px}
+@media(max-width:350px){#home{padding-inline:12px}.home-puzzle{grid-template-columns:94px minmax(0,1fr);gap:12px}}
+@media(orientation:landscape) and (max-height:700px) and (pointer:coarse){#home{display:none}}
