@@ -105,3 +105,45 @@ body[data-input-mode=notes] #pad button.completed-digit{background:transparent;b
 body[data-input-mode=notes] #pad button.completed-digit span,body[data-input-mode=notes] #pad button.completed-digit small{visibility:hidden}
 body[data-input-mode=complete] #mode{color:var(--correct)}
 @media(max-width:350px){#mode{font-size:10px;padding-inline:2px}}
+
+/* v0.9.7 — Sudoku and Friends: gameplay first, compact navigation. */
+body[data-theme=paper]{--muted:#6f6557}
+#app{gap:8px;grid-template-rows:auto minmax(0,1fr) auto auto minmax(0,.45fr)}
+#app header{gap:8px;align-items:center}
+#app .brand{min-width:0}
+#app .brand h1{font-size:clamp(19px,5.8vw,27px);letter-spacing:-1px;line-height:1.08;white-space:nowrap}
+#app .brand h1 span{color:var(--ink);font-weight:550}
+#app .brand small{font-size:9px;letter-spacing:1px}
+.header-actions{display:flex;gap:4px;flex-shrink:0}
+#app header .header-actions button{width:44px;height:44px;min-height:44px;padding:9px;display:grid;place-items:center;background:transparent;border-color:transparent}
+.header-actions svg{width:23px;height:23px}
+#setupControls{align-content:end;gap:5px}
+.puzzle-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;min-width:0}
+.puzzle-meta strong{font-weight:650;overflow-wrap:anywhere}
+#timer{font-size:17px}
+#progressTrack{height:3px;background:var(--soft);overflow:hidden;border-radius:4px}
+#progressFill{height:100%;background:var(--correct);width:0}
+.status-line{color:var(--muted);font-size:11px}
+#feedbackRow{height:34px}
+#message{background:transparent;border:0;padding:4px 6px;font-size:12px;color:var(--muted);border-radius:6px}
+#message:active{background:var(--soft)}
+#boardFrame{container-type:normal;display:grid;place-items:center}
+#board{width:min(100%,calc(100dvh - max(6px,env(safe-area-inset-top)) - max(6px,env(safe-area-inset-bottom)) - 280px));height:auto;aspect-ratio:1}
+#gameControls{gap:7px}
+#gameControls .progress{justify-content:flex-end;min-height:19px}
+#gameControls .actions{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+#gameControls .actions button{min-height:46px;border-color:transparent;background:transparent;min-width:0;font-size:20px}
+#gameControls .actions button small{font-size:10px;white-space:nowrap}
+#gameControls .actions button:active{background:var(--soft)}
+#gameControls .actions #notes{background:var(--soft)}
+body[data-input-mode=notes] #gameControls #notes{background:var(--mode-bg);color:var(--mode-ink)}
+#pad button{height:50px}
+.menu-list{display:grid;gap:5px}
+.menu-list button{display:flex;align-items:center;justify-content:space-between;text-align:left;min-height:46px}
+.menu-list button span{color:var(--muted);font-size:20px}
+.primary-action{width:100%;background:var(--mode-bg);color:var(--mode-ink);font-weight:650}
+.settings-feedback{width:100%;margin-top:14px}
+@media(display-mode:standalone) and (orientation:portrait){#app{padding-top:calc(max(6px,env(safe-area-inset-top)) + 12px)}}
+@media(max-height:700px) and (orientation:portrait){#app{gap:4px;grid-template-rows:auto minmax(0,1fr) auto auto minmax(0,.25fr)}#board{width:min(100%,calc(100dvh - max(6px,env(safe-area-inset-top)) - max(6px,env(safe-area-inset-bottom)) - 255px))}#gameControls{gap:4px}#gameControls .actions button{min-height:40px}#pad button{height:44px}#feedbackRow{height:30px}}
+@media(orientation:landscape) and (max-height:700px){#app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:4px 12px}#boardFrame{grid-column:1;grid-row:1/4;container-type:size}#board{width:min(100cqw,100cqh);height:min(100cqw,100cqh)}#setupControls{grid-column:2;grid-row:2;align-content:start;gap:3px}#gameControls{grid-column:2;grid-row:3;align-content:center;gap:3px}#app .brand h1{font-size:20px}#app header .header-actions button{width:36px;height:36px;min-height:36px}#feedbackRow{height:29px}#gameControls .actions button{min-height:34px;font-size:16px}#gameControls .actions button small{font-size:9px}#pad button{height:36px}#gameControls .progress{min-height:14px}.ergonomic-space{display:none}}
+@media(max-width:350px){#app .brand h1{font-size:18px}#app header .header-actions button{width:40px}#gameControls .actions button small{font-size:9px}}
