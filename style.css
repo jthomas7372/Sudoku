@@ -147,3 +147,16 @@ body[data-input-mode=notes] #gameControls #notes{background:var(--mode-bg);color
 @media(max-height:700px) and (orientation:portrait){#app{gap:4px;grid-template-rows:auto minmax(0,1fr) auto auto minmax(0,.25fr)}#board{width:min(100%,calc(100dvh - max(6px,env(safe-area-inset-top)) - max(6px,env(safe-area-inset-bottom)) - 255px))}#gameControls{gap:4px}#gameControls .actions button{min-height:40px}#pad button{height:44px}#feedbackRow{height:30px}}
 @media(orientation:landscape) and (max-height:700px){#app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:4px 12px}#boardFrame{grid-column:1;grid-row:1/4;container-type:size}#board{width:min(100cqw,100cqh);height:min(100cqw,100cqh)}#setupControls{grid-column:2;grid-row:2;align-content:start;gap:3px}#gameControls{grid-column:2;grid-row:3;align-content:center;gap:3px}#app .brand h1{font-size:20px}#app header .header-actions button{width:36px;height:36px;min-height:36px}#feedbackRow{height:29px}#gameControls .actions button{min-height:34px;font-size:16px}#gameControls .actions button small{font-size:9px}#pad button{height:36px}#gameControls .progress{min-height:14px}.ergonomic-space{display:none}}
 @media(max-width:350px){#app .brand h1{font-size:18px}#app header .header-actions button{width:40px}#gameControls .actions button small{font-size:9px}}
+
+/* v0.9.7.1 — phone gameplay is portrait-first. Desktop retains responsive sizing. */
+#rotateNotice{display:none}
+@media (orientation:landscape) and (max-height:700px) and (pointer:coarse){
+ #app{display:none}
+ #rotateNotice{display:flex;position:fixed;inset:0;flex-direction:column;justify-content:center;align-items:center;gap:14px;padding:24px max(24px,env(safe-area-inset-right)) 24px max(24px,env(safe-area-inset-left));text-align:center;background:var(--bg);color:var(--ink)}
+ #rotateNotice h2{font-size:23px}
+ #rotateNotice p{max-width:330px;font-size:14px;line-height:1.5;margin:0;color:var(--muted)}
+}
+@media (orientation:landscape) and (max-height:700px) and (pointer:fine){
+ #pad button{height:44px;padding:3px 0;line-height:1;grid-template-rows:minmax(0,1fr) 11px;gap:0}
+ #pad button small{line-height:1}
+}
