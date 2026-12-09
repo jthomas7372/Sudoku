@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Sudoku — Logic Lab",
-  "short_name": "Sudoku",
+  "name": "Sudoku and Friends",
+  "short_name": "Sudoku & Friends",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
