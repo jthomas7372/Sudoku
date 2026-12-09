@@ -1,5 +1,5 @@
 (function(){
-const $=id=>document.getElementById(id),{bit,digits,peers,loc,legal,solve,generate,findHint}=Sudoku,KEY='logic-lab-v1',APP_VERSION='0.9.7',initial='530070000600195000098000060800060003400803001700020006060000280000419005000080079'.split('').map(Number),zero=()=>Array(81).fill(0);
+const $=id=>document.getElementById(id),{bit,digits,peers,loc,legal,solve,generate,findHint}=Sudoku,KEY='logic-lab-v1',APP_VERSION='0.9.7.1',initial='530070000600195000098000060800060003400803001700020006060000280000419005000080079'.split('').map(Number),zero=()=>Array(81).fill(0);
 let prefs={theme:'light',notation:'manual',layout:'fixed',size:11,digitSize:72,accent:'#315e87',peers:true,same:true,candidate:true,keypadHighlight:false,showTimer:false,hideCompletedDigits:true,candidateStyle:'cell',matchColor:'#24c875',conflicts:false,prune:true,counts:true,limit:3};
 let givens=initial.slice(),grid=givens.slice(),solution=solve(givens).solution,notes=zero(),excluded=zero(),proved=zero(),history=[],future=[],selected=-1,focus=0,pencil=false,hint=null,storageOK=true,library={},activeAttempt=0,hadSave=false;
 try{let s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.givens?.length===81&&solve(s.givens).count===1&&s.grid?.length===81&&s.notes?.length===81&&s.excluded?.length===81&&s.proved?.length===81){hadSave=true;library=s.library&&typeof s.library==='object'?s.library:{};activeAttempt=Number(s.activeAttempt)||0;givens=s.givens;solution=solve(givens).solution;grid=s.grid;notes=s.notes;excluded=s.excluded;proved=s.proved;prefs={...prefs,...s.prefs};history=s.history||[];future=s.future||[];selected=s.selected??-1;focus=s.focus||0;pencil=!!s.pencil;$('difficulty').value=s.difficulty||'34'}}catch(e){storageOK=false}
@@ -21,7 +21,8 @@ function countStat(k){const s=stats();if(s)s[k]++}
 function markAssistance(){const s=stats();if(s){if(prefs.notation==='auto')s.automaticCandidatesUsed=true;if(prefs.prune)s.manualNoteCleanupEnabled=true}}
 const clockNow=()=>typeof performance!=='undefined'&&typeof performance.now==='function'?performance.now():Date.now();
 let clockOwner=null,clockLast=clockNow(),clockRunning=false,clockBlocked=false,pageInactive=false;
-function boardVisible(){return !clockBlocked&&!pageInactive&&!document.hidden&&!document.querySelector('dialog[open]:not(#messageDialog)')}
+const phoneLandscape=window.matchMedia('(orientation: landscape) and (max-height: 700px) and (pointer: coarse)');
+function boardVisible(){return !phoneLandscape.matches&&!clockBlocked&&!pageInactive&&!document.hidden&&!document.querySelector('dialog[open]:not(#messageDialog)')}
 function tickClock(){const now=clockNow(),delta=Math.max(0,now-clockLast);if(clockRunning&&clockOwner?.status==='in progress'&&clockOwner.performance){if(delta<=15000)clockOwner.performance.activeMs+=Math.round(delta);else clockOwner.performance.unmeasuredGaps++}clockLast=now}
 function resetClock(){clockOwner=currentAttempt();clockLast=clockNow();clockRunning=!!stats()&&boardVisible()}
 function formatTime(ms){const n=Math.max(0,Math.floor(ms/1000)),h=Math.floor(n/3600),m=Math.floor(n/60)%60,s=n%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')}
@@ -125,7 +126,7 @@ $('feedback').onclick=()=>{$('prefs').close();openDialog('feedbackDialog')};
 function report(){return 'Sudoku and Friends v'+APP_VERSION+' feedback\n'+$('feedbackText').value.trim()+($('includeState').checked?'\n\nOriginal: '+givens.join('')+'\nCurrent: '+grid.join('')+'\nPreferences: '+JSON.stringify(prefs)+'\nManual notes: '+JSON.stringify(notes.map(digits))+'\nExcluded: '+JSON.stringify(excluded.map(digits))+'\nProved: '+JSON.stringify(proved.map(digits)):'')}
 $('copyFeedback').onclick=async()=>{try{await navigator.clipboard.writeText(report());$('feedbackStatus').textContent='Copied. Paste into your ChatGPT conversation.'}catch(e){$('feedbackText').value=report();$('feedbackText').select();$('feedbackStatus').textContent='Select and copy the report manually.'}};
 $('shareFeedback').onclick=async()=>{if(!navigator.share){$('copyFeedback').click();return}try{await navigator.share({title:'Sudoku feedback',text:report()});$('feedbackStatus').textContent='Report shared.'}catch(e){if(e.name!=='AbortError')$('feedbackStatus').textContent='Sharing unavailable. Use Copy report.'}};
-document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(/^[1-9]$/.test(e.key)){e.preventDefault();place(Number(e.key))}else if(['Backspace','Delete'].includes(e.key)){e.preventDefault();erase()}else if(e.key.toLowerCase()==='n')$('notes').click();else if(e.key.startsWith('Arrow')){e.preventDefault();let i=Math.max(0,selected),r=Math.floor(i/9),c=i%9;if(e.key==='ArrowUp')r=Math.max(0,r-1);if(e.key==='ArrowDown')r=Math.min(8,r+1);if(e.key==='ArrowLeft')c=Math.max(0,c-1);if(e.key==='ArrowRight')c=Math.min(8,c+1);choose(r*9+c,false);cells[r*9+c].focus()}});
+document.addEventListener('keydown',e=>{if(phoneLandscape.matches||document.querySelector('dialog[open]')||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(/^[1-9]$/.test(e.key)){e.preventDefault();place(Number(e.key))}else if(['Backspace','Delete'].includes(e.key)){e.preventDefault();erase()}else if(e.key.toLowerCase()==='n')$('notes').click();else if(e.key.startsWith('Arrow')){e.preventDefault();let i=Math.max(0,selected),r=Math.floor(i/9),c=i%9;if(e.key==='ArrowUp')r=Math.max(0,r-1);if(e.key==='ArrowDown')r=Math.min(8,r+1);if(e.key==='ArrowLeft')c=Math.max(0,c-1);if(e.key==='ArrowRight')c=Math.min(8,c+1);choose(r*9+c,false);cells[r*9+c].focus()}});
 
 let availableVersion=null,checkingUpdate=false;
 const updateButton=$('updateButton'),updateStatus=$('updateStatus');
@@ -149,6 +150,8 @@ for(const d of document.querySelectorAll('dialog'))d.addEventListener('close',()
 document.addEventListener('visibilitychange',()=>{tickClock();resetClock();persist(false)});
 window.addEventListener('pagehide',()=>{tickClock();pageInactive=true;resetClock();persist(false)});
 window.addEventListener('pageshow',()=>{pageInactive=false;resetClock();persist(false)});
+function onOrientationChange(){tickClock();resetClock();persist(false)}
+if(phoneLandscape.addEventListener)phoneLandscape.addEventListener('change',onOrientationChange);else phoneLandscape.addListener(onOrientationChange);
 setInterval(()=>{if(clockRunning)persist(false);else updateTimer()},1000);
 $('difficulty').onchange=()=>persist(false);render();complete();
 const launchURL=new URL(location.href),target=launchURL.searchParams.get('target');
