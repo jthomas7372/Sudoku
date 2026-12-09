@@ -189,3 +189,15 @@ dialog h2{font-weight:700;letter-spacing:-.35px}
 .menu-list button{font-weight:500}
 @media(max-width:350px){#gameControls .actions button small{font-size:9px}}
 @media(max-height:700px) and (orientation:landscape){#gameControls .actions button .tool-icon{width:17px;height:17px}#gameControls .actions button small{font-size:9px}#gameControls .actions button{gap:1px}}
+
+/* v0.9.8.1 — solved digits dominate; ordinary candidate notes recede.
+   Preserve semantic correctness colors for feedback and completion, and
+   leave focused/removed candidate styling and user-selected scan colors intact. */
+:root{--solved-ink:#26382f;--quiet-note:#626d75;--quiet-note-tinted:#52606a;--quiet-note-selected:#46515a}
+body[data-theme=paper]{--solved-ink:#354137;--quiet-note:#71695b;--quiet-note-tinted:#655d50;--quiet-note-selected:#5a5143}
+body[data-theme=dark]{--solved-ink:#dce7e0;--quiet-note:#a1aeb9;--quiet-note-tinted:#b6c3ce;--quiet-note-selected:#d4dce3}
+.cell.given{font-weight:650}
+.cell.entry.correct{color:var(--solved-ink);font-weight:400}
+.cell .marks span:not(.lit):not(.elim){color:var(--quiet-note);font-weight:450}
+.cell.peer .marks span:not(.lit):not(.elim),.cell.candidate-match .marks span:not(.lit):not(.elim){color:var(--quiet-note-tinted)}
+.cell.selected .marks span:not(.lit):not(.elim),.cell.hinted .marks span:not(.lit):not(.elim){color:var(--quiet-note-selected)}
