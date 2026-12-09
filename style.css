@@ -160,3 +160,32 @@ body[data-input-mode=notes] #gameControls #notes{background:var(--mode-bg);color
  #pad button{height:44px;padding:3px 0;line-height:1;grid-template-rows:minmax(0,1fr) 11px;gap:0}
  #pad button small{line-height:1}
 }
+
+/* v0.9.8 — a consistent, quiet visual language; no gameplay-layout changes. */
+:root{--control-line:#7d8993;--scan-edge:var(--correct)}
+body[data-theme=paper]{--control-line:#8b7d68}
+body[data-theme=dark]{--control-line:#768592}
+#app .brand h1{font-weight:750;letter-spacing:-.85px}
+#app .brand h1 span{font-weight:500}
+#app .brand small{font-weight:500}
+#timer,#pad,#status,#attemptLabel,.attempt-list,.attempt-metrics,.result-grid,.marks{font-variant-numeric:tabular-nums lining-nums}
+#timer{font-weight:650}
+#gameControls .actions button{gap:2px}
+#gameControls .actions button .tool-icon{width:21px;height:21px;display:block;flex-shrink:0}
+#gameControls .actions button small{font-size:11px;line-height:1.15;font-weight:500}
+body[data-input-mode=notes] #gameControls #notes small{font-weight:700}
+#pad button{grid-template-rows:minmax(0,1fr) 11px;line-height:1;gap:1px}
+#pad button span,#pad button small{line-height:1}
+body[data-input-mode=number] #pad button:not(.completed-digit):not(.note-present):not(.active){border-color:var(--control-line)}
+/* Retain the bright, user-configurable scan color; add a contrasting outer keyline. */
+@supports(color:color-mix(in srgb,red,blue)){
+ body{--scan-edge:color-mix(in srgb,var(--scan-color) 42%,var(--ink))}
+}
+.cell.match:not(.incorrect)::after,.cell.candidate-match::after{box-shadow:0 0 0 1px var(--scan-edge)}
+.cell.entry.incorrect.match::after{border-color:var(--incorrect);box-shadow:none}
+#app header button:focus-visible,#gameControls button:focus-visible,dialog button:focus-visible,dialog select:focus-visible{outline:2px solid var(--mode-bg);outline-offset:2px}
+#app header button:active{background:var(--soft);border-radius:9px}
+dialog h2{font-weight:700;letter-spacing:-.35px}
+.menu-list button{font-weight:500}
+@media(max-width:350px){#gameControls .actions button small{font-size:9px}}
+@media(max-height:700px) and (orientation:landscape){#gameControls .actions button .tool-icon{width:17px;height:17px}#gameControls .actions button small{font-size:9px}#gameControls .actions button{gap:1px}}
